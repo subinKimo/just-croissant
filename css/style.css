@@ -5,7 +5,7 @@
 @font-face{font-family:"Pretendard";src:url(../assets/fonts/pretendard-bold.woff2) format("woff2");font-weight:700;font-display:swap}
 
 :root{
-  --ink:#0E0E0C;--green:#0FB457;--yellow:#FFDD1F;--orange:#FFBE2E;--cream:#FFFBEE;--red:#F2382C;--brown:#8A4522;
+  --ink:#0E0E0C;--green:#0FB457;--yellow:#FFDD1F;--orange:#FFBE2E;--cream:#FFFBEE;--red:#F2382C;--brown:#8A4522;--hot:#EE3124;--pink:#FFC9BE;
   --pop:"Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif;
   --text:"Pretendard",system-ui,-apple-system,"Segoe UI",sans-serif;
   --ease:cubic-bezier(.23,1,.32,1);
@@ -32,7 +32,7 @@ button,select{font:inherit;color:inherit}
 .page{container-type:inline-size;overflow:clip}
 .sec{position:relative;overflow:clip;--u:calc(min(100cqw,1920px)/1440)}
 .in{position:relative;width:calc(1440*var(--u));margin-inline:auto}
-.g{background:var(--green)}.y{background:var(--yellow)}.k{background:var(--ink);color:var(--cream)}.c{background:var(--cream)}
+.g{background:var(--green)}.y{background:var(--yellow)}.k{background:var(--ink);color:var(--cream)}.c{background:var(--cream)}.r{background:var(--hot)}.p{background:var(--pink)}
 h2,.name,.num,.time{font-family:var(--pop);letter-spacing:0}
 .art{position:absolute;pointer-events:none}
 .art svg,.art img{width:100%;height:auto}
@@ -48,7 +48,7 @@ h2,.name,.num,.time{font-family:var(--pop);letter-spacing:0}
 .shops::before{background-image:url(../assets/texture/shops-paper.svg)}.shops::after{background-image:url(../assets/texture/shops-dots.svg)}
 
 /* button */
-.btn{display:inline-flex;align-items:center;justify-content:center;border:0;padding:0;background:var(--yellow);color:var(--ink);font-family:var(--pop);line-height:1.15;text-decoration:none;cursor:pointer;border-radius:99px;box-shadow:inset 0 0 0 calc(9*var(--u)) var(--ink);transition:transform .16s var(--ease),background-color .16s var(--ease);-webkit-tap-highlight-color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;padding:0;background:var(--hot);color:var(--cream);font-family:var(--pop);line-height:1.15;text-decoration:none;cursor:pointer;border-radius:99px;box-shadow:inset 0 0 0 calc(9*var(--u)) var(--ink);transition:transform .16s var(--ease),background-color .16s var(--ease);-webkit-tap-highlight-color:transparent}
 .btn:focus-visible{border-radius:99px}
 .btn:active{transform:scale(.97)}
 
@@ -275,7 +275,7 @@ html:has(.sheet[open]){overflow:hidden}
 
   .oven .in{padding-top:calc(64*var(--u))}
   .oven .copy{margin-top:calc(22*var(--u));width:calc(340*var(--u))}
-  .oven .art{position:relative;width:calc(673.2*var(--u));margin:calc(80*var(--u)) 0 calc(4*var(--u)) calc(-162*var(--u))}
+  .oven .art{position:relative;width:calc(673.2*var(--u));margin:calc(80*var(--u)) 0 calc(-14*var(--u)) calc(-162*var(--u))}
 
   .dunk .in{padding-top:calc(56*var(--u));padding-bottom:calc(42*var(--u))}
   .dunk h2{font-size:calc(146*var(--u));line-height:.84;margin-left:calc(-2*var(--u))}
@@ -397,7 +397,7 @@ html:has(.sheet[open]){overflow:hidden}
 .motion .dunk .wait .drop{opacity:0;transform:translateY(26px);transition:none}
 
 @media (hover:hover) and (pointer:fine){
-  .btn:hover{background:var(--cream)}
+  .btn:hover{background:var(--cream);color:var(--ink)}
 }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
   .hero .art:has(.stk){pointer-events:auto}
@@ -429,3 +429,6 @@ html:has(.sheet[open]){overflow:hidden}
 
 @media (forced-colors:active){.btn{border:2px solid ButtonText}}
 @media print{.tex::before,.tex::after{display:none}}
+
+/* red sections */
+.oven.r h2{color:var(--cream)}
