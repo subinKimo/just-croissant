@@ -68,7 +68,7 @@
     // And pushes in from the right while the sheet comes up
     var w = M[sheets.indexOf(who)];
     if (w) set(halves[1], live && wide.matches ? (function (q) { return q >= 1 ? '' : 'translate3d(' + ((1 - q) * 100).toFixed(2) + '%,0,0)'; })(clamp((1 - (w.top - y) / vh - .15) / .5, 0, 1)) : '');
-    bakeByScroll(y);
+    bake();
     // the beans walk past; he notices, and lets it go
     if (nap && live) {
       var c = M[sheets.indexOf(comic)].top - y, r = nap.getBoundingClientRect(), eye = r.top + r.height * .37, d = c - eye;
@@ -207,7 +207,7 @@
     hold(s27, 'no', 1100, function () { n.textContent = '27'; delete n.dataset.no; });
   });
 
-  /* ---------- oven: scrolling bakes him, the dial takes over ---------- */
+  /* ---------- oven: he bakes on a timer, the dial takes over ---------- */
   var oven = $('.oven'), ovenArt = $('.oven .art'), dial = $('.dial'), word = $('.heat');
   var WORDS = ['Pale.', 'Warm.', 'Golden.', 'Annoyed.'], heat = 2, want = 2, mine = false, cooking = 0;
   var cook = function () {
@@ -222,14 +222,33 @@
     if (heat !== want) cooking = requestAnimationFrame(cook);
   };
   var turn = function (v) { want = clamp(v, 0, 3); if (!cooking) { if (moving()) cooking = requestAnimationFrame(cook); else cook(); } };
-  function bakeByScroll(y) {
-    if (!stacked || mine || !oven) return;
-    var m = M[sheets.indexOf(oven)], a = m.top + (ovenArt.offsetTop || 0) - vh * .8, b = Math.max(a + 200, Math.min(m.at - 20, a + vh * .75));
-    turn(2 * clamp((y - a) / (b - a), 0, 1));
+  /* He bakes by himself: a step at a time while his face can be seen, then he stays annoyed.
+     Covered or scrolled away he waits; once he is out of sight altogether the oven starts over. */
+  var STEPS = [900, 1300, 1500], stage = 0, bell = 0; // how long he stays pale, warm, golden
+  var sight = function () {
+    var m = M[sheets.indexOf(oven) + 1], r = ovenArt.getBoundingClientRect();
+    var floor = Math.min(vh, m && stacked ? m.top - window.pageYOffset : vh), face = r.top + r.height * .44;
+    return { some: r.top < floor && r.bottom > 0, face: face > 0 && face + r.height * .1 < floor };
+  };
+  var bakeOn = function () {
+    if (bell || mine || stage >= 3 || document.hidden || !sight().face) return;
+    bell = setTimeout(function () {
+      bell = 0; if (mine || !moving()) return;
+      if (sight().face && !document.hidden) { stage++; turn(stage); }
+      bakeOn();
+    }, STEPS[stage]);
+  };
+  var hands = function () { mine = true; clearTimeout(bell); bell = 0; };
+  function bake() {
+    if (!moving() || !oven) return;
+    if (sight().some) { bakeOn(); return; }
+    clearTimeout(bell); bell = 0; mine = false; stage = 0;
+    if (want !== 0) turn(0);
   }
+  on(document, 'visibilitychange', function () { if (!document.hidden) bake(); });
   if (dial) {
     var drag = null;
-    on(dial, 'pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, from: want, far: false }; mine = true; try { dial.setPointerCapture(e.pointerId); } catch (_) {} });
+    on(dial, 'pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, from: want, far: false }; hands(); try { dial.setPointerCapture(e.pointerId); } catch (_) {} });
     on(dial, 'pointermove', function (e) {
       if (!drag) return;
       var d = e.clientX - drag.x - (e.pointerType === 'mouse' ? (e.clientY - drag.y) * .4 : 0);
@@ -238,11 +257,11 @@
     });
     var drop = function () { if (!drag) return; if (drag.far) { turn(Math.round(want)); dial._skip = true; setTimeout(function () { dial._skip = false; }, 50); } drag = null; };
     on(dial, 'pointerup', drop); on(dial, 'pointercancel', drop);
-    on(dial, 'click', function () { if (dial._skip) return; mine = true; turn(Math.round(want) >= 3 ? 0 : Math.round(want) + 1); });
+    on(dial, 'click', function () { if (dial._skip) return; hands(); turn(Math.round(want) >= 3 ? 0 : Math.round(want) + 1); });
     on(dial, 'keydown', function (e) {
       var k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key], v = Math.round(want);
       if (k) v += k; else if (e.key === 'Home') v = 0; else if (e.key === 'End') v = 3; else return;
-      e.preventDefault(); mine = true; turn(v);
+      e.preventDefault(); hands(); turn(v);
     });
   }
 
@@ -369,8 +388,8 @@
       $$('.n').forEach(function (n) { n.textContent = n.getAttribute('data-n'); });
       $$('.pupil').forEach(function (p) { p.style.transform = ''; });
       eyes.forEach(function (o) { o.x = o.y = 0; });
-      if (!mine) turn(2);
-    }
+      if (!mine) turn(3); // straight to the end state
+    } else if (!mine) { stage = 0; heat = want = 0; cook(); bake(); }
   };
   setMotion();
   calm.addEventListener('change', setMotion);
